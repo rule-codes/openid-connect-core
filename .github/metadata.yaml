@@ -1,0 +1,2 @@
+description: Use this package when a relying party reads who signed in from an OpenID Connect provider: the subject identifier and the standard claims of OpenID Connect Core 1.0, section 5.1, as a UserInfo response or ID token payload carries them.
+class: standard
