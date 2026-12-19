@@ -5,33 +5,24 @@ extension OpenID.Connect.Core {
     // UNFROZEN: holds a subset of the standard claims of section 5.1; more will be added
     public struct Claims: Hashable, Sendable {
         public let subject: Subject
-        public let name: String?
-        public let givenName: String?
-        public let familyName: String?
+        public let name: Name
         public let preferredUsername: String?
-        public let email: IETF.RFC.`5322`.Mailbox?
-        public let emailVerified: Bool?
+        public let email: Email
         public let picture: IETF.RFC.`3986`.URI?
         public let locale: IETF.RFC.`5646`.Tag?
 
         public init(
             subject: Subject,
-            name: String? = nil,
-            givenName: String? = nil,
-            familyName: String? = nil,
+            name: Name = Name(),
             preferredUsername: String? = nil,
-            email: IETF.RFC.`5322`.Mailbox? = nil,
-            emailVerified: Bool? = nil,
+            email: Email = Email(),
             picture: IETF.RFC.`3986`.URI? = nil,
             locale: IETF.RFC.`5646`.Tag? = nil
         ) {
             self.subject = subject
             self.name = name
-            self.givenName = givenName
-            self.familyName = familyName
             self.preferredUsername = preferredUsername
             self.email = email
-            self.emailVerified = emailVerified
             self.picture = picture
             self.locale = locale
         }
@@ -39,18 +30,14 @@ extension OpenID.Connect.Core {
 }
 
 extension OpenID.Connect.Core.Claims {
-    public var verifiedEmail: IETF.RFC.`5322`.Mailbox? {
-        emailVerified == true ? email : nil
-    }
-
     public var json: IETF.RFC.`8259`.Object {
         var object: IETF.RFC.`8259`.Object = ["sub": .string(subject.text)]
-        if let name { object["name"] = .string(name) }
-        if let givenName { object["given_name"] = .string(givenName) }
-        if let familyName { object["family_name"] = .string(familyName) }
+        if let full = name.full { object["name"] = .string(full) }
+        if let given = name.given { object["given_name"] = .string(given) }
+        if let family = name.family { object["family_name"] = .string(family) }
         if let preferredUsername { object["preferred_username"] = .string(preferredUsername) }
-        if let email { object["email"] = .string(email.address) }
-        if let emailVerified { object["email_verified"] = .bool(emailVerified) }
+        if let address = email.address { object["email"] = .string(address.address) }
+        if let verified = email.verified { object["email_verified"] = .bool(verified) }
         if let picture { object["picture"] = .string(picture.value) }
         if let locale { object["locale"] = .string(locale.value) }
         return object
@@ -93,12 +80,13 @@ extension OpenID.Connect.Core.Claims {
         }
         self.init(
             subject: try OpenID.Connect.Core.Subject(sub),
-            name: try Self.string(object, "name"),
-            givenName: try Self.string(object, "given_name"),
-            familyName: try Self.string(object, "family_name"),
+            name: Name(
+                full: try Self.string(object, "name"),
+                given: try Self.string(object, "given_name"),
+                family: try Self.string(object, "family_name")
+            ),
             preferredUsername: try Self.string(object, "preferred_username"),
-            email: email,
-            emailVerified: verified,
+            email: Email(address: email, verified: verified),
             picture: picture,
             locale: locale
         )

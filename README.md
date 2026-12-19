@@ -34,5 +34,5 @@ Class: standard.
 
 - `sub` is required, case-sensitive, and at most 255 ASCII characters (sections 2 and 5.3.2).
 - `email` is an RFC 5322 address; `email_verified` is a JSON boolean (section 5.1). The text "true" is not a boolean: a provider that sends it is read by that provider's interface, not here.
-- `verifiedEmail` is the address only when `email_verified` is true.
+- `email.confirmed` is the address only when `email_verified` is true.
 - `picture` is a URL and `locale` a BCP 47 language tag (section 5.1).

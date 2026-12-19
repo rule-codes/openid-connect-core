@@ -13,9 +13,9 @@ extension `OpenID.Connect.Core Tests` {
     func `5.3.2 the example UserInfo response reads`() throws {
         let claims = try OpenID.Connect.Core.Claims(decoding: Array(Self.userinfo.utf8))
         #expect(claims.subject.text == "248289761001")
-        #expect(claims.name == "Jane Doe")
-        #expect(claims.email?.address == "janedoe@example.com")
-        #expect(claims.verifiedEmail?.address == "janedoe@example.com")
+        #expect(claims.name.full == "Jane Doe")
+        #expect(claims.email.address?.address == "janedoe@example.com")
+        #expect(claims.email.confirmed?.address == "janedoe@example.com")
         #expect(claims.locale?.value == "en-US")
     }
 
@@ -49,7 +49,7 @@ extension `OpenID.Connect.Core Tests` {
     @Test
     func `an unverified address is no verified email`() throws {
         let claims = try OpenID.Connect.Core.Claims(decoding: Array(#"{"sub":"1","email":"a@example.com","email_verified":false}"#.utf8))
-        #expect(claims.email?.address == "a@example.com")
-        #expect(claims.verifiedEmail == nil)
+        #expect(claims.email.address?.address == "a@example.com")
+        #expect(claims.email.confirmed == nil)
     }
 }
