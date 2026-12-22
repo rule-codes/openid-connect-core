@@ -1,8 +1,10 @@
 # openid-connect-core
 
-Use this package when a relying party reads who signed in from an OpenID Connect provider: the subject identifier and the standard claims of OpenID Connect Core 1.0, section 5.1, as a UserInfo response or ID token payload carries them.
+OpenID Connect Core 1.0: ID tokens and standard claims.
 
 Class: standard.
+
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
 
 ## Install
 
@@ -27,12 +29,7 @@ Class: standard.
 
 - `OpenID.Connect.Core` (enum)
 - `OpenID.Connect.Core.Claims` (struct)
+- `OpenID.Connect.Core.Claims.Email` (struct)
+- `OpenID.Connect.Core.Claims.Name` (struct)
 - `OpenID.Connect.Core.Error` (enum)
 - `OpenID.Connect.Core.Subject` (struct)
-
-## Laws
-
-- `sub` is required, case-sensitive, and at most 255 ASCII characters (sections 2 and 5.3.2).
-- `email` is an RFC 5322 address; `email_verified` is a JSON boolean (section 5.1). The text "true" is not a boolean: a provider that sends it is read by that provider's interface, not here.
-- `email.confirmed` is the address only when `email_verified` is true.
-- `picture` is a URL and `locale` a BCP 47 language tag (section 5.1).
