@@ -1,31 +1,17 @@
 internal import Byte
 public import OpenID_Connect
+import Product_Macro
 
 extension OpenID.Connect.Core {
     // UNFROZEN: holds a subset of the standard claims of section 5.1; more will be added
+    @Memberwise
     public struct Claims: Hashable, Sendable {
         public let subject: Subject
-        public let name: Name
-        public let preferredUsername: String?
-        public let email: Email
-        public let picture: IETF.RFC.`3986`.URI?
-        public let locale: IETF.RFC.`5646`.Tag?
-
-        public init(
-            subject: Subject,
-            name: Name = Name(),
-            preferredUsername: String? = nil,
-            email: Email = Email(),
-            picture: IETF.RFC.`3986`.URI? = nil,
-            locale: IETF.RFC.`5646`.Tag? = nil
-        ) {
-            self.subject = subject
-            self.name = name
-            self.preferredUsername = preferredUsername
-            self.email = email
-            self.picture = picture
-            self.locale = locale
-        }
+        @Default(Name()) public let name: Name
+        @Default(nil) public let preferredUsername: String?
+        @Default(Email()) public let email: Email
+        @Default(nil) public let picture: IETF.RFC.`3986`.URI?
+        @Default(nil) public let locale: IETF.RFC.`5646`.Tag?
     }
 }
 
