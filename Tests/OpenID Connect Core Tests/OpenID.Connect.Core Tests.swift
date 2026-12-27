@@ -52,4 +52,48 @@ extension `OpenID.Connect.Core Tests` {
         #expect(claims.email.address?.address == "a@example.com")
         #expect(claims.email.confirmed == nil)
     }
+
+    @Test
+    func `5.1 claims are written as the members of one object`() throws {
+        let claims = try OpenID.Connect.Core.Claims(decoding: Array(Self.userinfo.utf8))
+        #expect(String(decoding: claims.encoded(), as: UTF8.self) == Self.userinfo)
+        #expect(String(decoding: OpenID.Connect.Core.Claims(subject: try .init("1")).encoded(), as: UTF8.self) == #"{"sub":"1"}"#)
+    }
+
+    @Test
+    func `5.1 a null claim is an absent claim`() throws {
+        let claims = try OpenID.Connect.Core.Claims(
+            decoding: Array(#"{"sub":"1","name":null,"email":null,"email_verified":null,"picture":null,"locale":null}"#.utf8)
+        )
+        #expect(claims == OpenID.Connect.Core.Claims(subject: try .init("1")))
+    }
+
+    @Test
+    func `2 sub of 255 ASCII characters is accepted`() throws {
+        let text = String(repeating: "a", count: 254) + "\u{7F}"
+        #expect(try OpenID.Connect.Core.Subject(text).text == text)
+    }
+
+    @Test(arguments: [
+        ("[]", OpenID.Connect.Core.Error.notAnObject),
+        (#"{"sub":null}"#, .missingClaim("sub")),
+        (#"{"sub":1}"#, .invalidClaim("sub", reason: "must be a JSON string")),
+        (#"{"sub":""}"#, .invalidClaim("sub", reason: "must be 1 to 255 ASCII characters")),
+        (#"{"sub":"1","name":true}"#, .invalidClaim("name", reason: "must be a JSON string")),
+        (#"{"sub":"1","email":"example.com"}"#, .invalidClaim("email", reason: "must be an RFC 5322 address")),
+        (#"{"sub":"1","picture":"a b"}"#, .invalidClaim("picture", reason: "must be a URL")),
+        (#"{"sub":"1","locale":"e n"}"#, .invalidClaim("locale", reason: "must be a BCP 47 language tag")),
+    ])
+    func `5.1 a claim of another shape is refused`(text: String, error: OpenID.Connect.Core.Error) {
+        #expect(throws: error) { try OpenID.Connect.Core.Claims(decoding: Array(text.utf8)) }
+    }
+
+    @Test
+    func `5.3.2 text that is no JSON is refused with the error of the parser`() {
+        let error = #expect(throws: OpenID.Connect.Core.Error.self) { try OpenID.Connect.Core.Claims(decoding: Array("{".utf8)) }
+        guard case .invalidJSON = error else {
+            Issue.record("expected the error of the parser, got \(String(describing: error))")
+            return
+        }
+    }
 }
