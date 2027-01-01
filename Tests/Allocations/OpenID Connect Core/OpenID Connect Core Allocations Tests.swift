@@ -14,7 +14,7 @@
         }()
         static let claimsValue = OpenID.Connect.Core.Claims(subject: claimsSubject, preferredUsername: "j.doe")
         static let claimsObject: IETF.RFC.`8259`.Object = claimsValue.json
-        static let claimsBytes: [UInt8] = claimsValue.encoded()
+        static let claimsBytes: [Byte] = claimsValue.encoded()
 
         @Test
         func `Claims.init(subject:)`() {

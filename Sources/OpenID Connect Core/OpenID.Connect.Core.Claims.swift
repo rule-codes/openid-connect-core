@@ -1,4 +1,4 @@
-internal import Byte
+public import Byte
 public import OpenID_Connect
 import Product_Macro
 
@@ -29,7 +29,7 @@ extension OpenID.Connect.Core.Claims {
         return object
     }
 
-    public func encoded() -> [UInt8] {
+    public func encoded() -> [Byte] {
         IETF.RFC.`8259`.Encode.encode(.object(json))
     }
 
@@ -78,10 +78,10 @@ extension OpenID.Connect.Core.Claims {
         )
     }
 
-    public init(decoding bytes: some Swift::Sequence<UInt8>) throws(OpenID.Connect.Core.Error) {
+    public init(decoding bytes: some Swift::Sequence<Byte>) throws(OpenID.Connect.Core.Error) {
         let value: IETF.RFC.`8259`.Value
         do throws(IETF.RFC.`8259`.Error) {
-            value = try IETF.RFC.`8259`.Decode.parse(bytes.map { Byte(bitPattern: $0) })
+            value = try IETF.RFC.`8259`.Decode.parse(Array(bytes))
         } catch {
             throw .invalidJSON(error)
         }
